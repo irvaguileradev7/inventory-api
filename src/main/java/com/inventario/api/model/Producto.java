@@ -21,6 +21,8 @@ public class Producto {
     @Column(nullable = false, unique = true)
     private String codigoSku;
 
+    private String nombre;
+
     private String descripcion;
 
     @Column(precision = 10, scale = 2)

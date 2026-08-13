@@ -10,6 +10,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "*")
@@ -28,9 +30,16 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Usuario request) {
-        request.setPassword(passwordEncoder.encode(request.getPassword()));
-        usuarioRepository.save(request);
-        return ResponseEntity.ok("Usuario registrado exitosamente");
+       if (usuarioRepository.findByUsername(request.getUsername()).isPresent()) {
+           return ResponseEntity.badRequest().body("Error: El nombre de usuario ya esta en uso");
+       }
+
+       request.setId(null);
+
+       request.setPassword(passwordEncoder.encode(request.getPassword()));
+       usuarioRepository.save(request);
+
+       return ResponseEntity.ok("Usuario registrado exitosamente");
     }
 
     @PostMapping("/login")
@@ -39,13 +48,14 @@ public class AuthController {
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
         );
 
-        var userDetails = org.springframework.security.core.userdetails.User
+        UserDetails userDetails = org.springframework.security.core.userdetails.User
                 .withUsername(request.getUsername())
                 .password(request.getPassword())
-                .authorities(new java.util.ArrayList<>())
+                .authorities(new ArrayList<>())
                 .build();
 
         String jwtToken = jwtService.generateToken(userDetails);
+
         return ResponseEntity.ok(new AuthResponse(jwtToken));
     }
 
