@@ -1,5 +1,6 @@
 package com.inventario.api.controller;
 
+import com.inventario.api.dto.LoginRequest;
 import com.inventario.api.model.Usuario;
 import com.inventario.api.repository.UsuarioRepository;
 import com.inventario.api.security.JwtService;
@@ -43,7 +44,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Usuario request) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
         );
